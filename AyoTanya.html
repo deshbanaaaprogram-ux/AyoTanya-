@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AyoTanya! — deshbanaaa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#0d0b1a;--card:#171430;--line:#2b2750;--tx:#ece9ff;--mut:#9a95c4;--a:#8b7bff;--b:#4fd8e6;--ok:#4ade80;--err:#ff6b8a}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:'Sora',system-ui,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#2a2161 0,transparent 60%),radial-gradient(700px 500px at 100% 100%,#0f3a4a 0,transparent 55%),var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px;line-height:1.55}
+.logo{font-family:'Fraunces',serif;font-size:2.4rem;letter-spacing:-.5px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{width:100%;max-width:480px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 26px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.screen{display:none}.screen.on{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2{font-size:1.35rem;margin:14px 0 6px}
+p.sub{color:var(--mut);font-size:.92rem;margin-bottom:18px}
+input,textarea{width:100%;background:#0f0d24;border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:14px 16px;font:inherit;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(139,123,255,.2)}
+textarea{min-height:170px;resize:vertical}
+.btn{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;font:600 1rem 'Sora',sans-serif;color:#0d0b1a;background:linear-gradient(90deg,var(--a),var(--b));cursor:pointer;transition:.2s;display:flex;gap:10px;justify-content:center;align-items:center}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(79,216,230,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.spin{width:18px;height:18px;border:3px solid rgba(13,11,26,.3);border-top-color:#0d0b1a;border-radius:50%;animation:r .7s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.row{display:flex;justify-content:space-between;color:var(--mut);font-size:.8rem;margin-top:8px}
+.note{margin-top:16px;padding:12px 14px;border-radius:12px;background:#110f28;border:1px dashed var(--line);color:var(--mut);font-size:.82rem}
+.chk{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:.9rem;margin:6px 0 16px}
+.chk i{width:16px;height:16px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--b);animation:r .8s linear infinite}
+.chk.done i{animation:none;border-color:var(--ok);background:var(--ok)}
+#cap{min-height:70px}
+.err{color:var(--err);font-size:.82rem;margin-top:6px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);background:#1d1a3d;border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:.9rem;transition:.35s;z-index:9;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}.toast.ok{border-color:var(--ok)}.toast.bad{border-color:var(--err)}
+footer{text-align:center;color:var(--mut);font-size:.75rem;margin-top:20px}
+#load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;transition:opacity .5s}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load"><div class="logo">AyoTanya!</div></div>
+<div class="wrap">
+ <section class="screen on" id="s1"><div class="card">
+  <div class="logo">AyoTanya!</div>
+  <h2>Verifikasi dulu, ya</h2>
+  <p class="sub">Kami perlu memastikan kamu bukan robot sebelum masuk.</p>
+  <div class="chk" id="chk"><i></i><span id="chkt">Memuat pemeriksaan keamanan…</span></div>
+  <div id="cap"></div>
+  <div class="err" id="e1"></div>
+ </div></section>
+
+ <section class="screen" id="s2"><div class="card">
+  <div class="logo">AyoTanya!</div>
+  <h2>Kenalan dulu, yuk!</h2>
+  <p class="sub">Masukkan nama kamu sebelum mulai mengirim pesan.</p>
+  <input id="nm" maxlength="40" placeholder="Nama kamu" autocomplete="off">
+  <div class="err" id="e2"></div>
+  <button class="btn" id="go">Lanjutkan</button>
+  <div class="note">Nama hanya dipakai sebagai identitas pengirim, bukan akun login.</div>
+ </div></section>
+
+ <section class="screen" id="s3"><div class="card">
+  <div class="logo">AyoTanya!</div>
+  <h2 id="hi">Halo!</h2>
+  <p class="sub">Punya sesuatu yang ingin disampaikan? Kirim pertanyaan, cerita, kritik, atau saranmu secara anonim di sini!</p>
+  <textarea id="msg" maxlength="1000" placeholder="Tulis pesanmu…"></textarea>
+  <div class="row"><span id="e3"></span><span><b id="cnt">0</b> / 1000</span></div>
+  <div id="cap2"></div>
+  <button class="btn" id="send">Kirim Pesan</button>
+  <div class="note">Pesanmu akan langsung diterima developer. Pengirim tampil dengan nama yang kamu isi tadi.</div>
+ </div></section>
+ <footer>Web &amp; Design by : deshbanaaa</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== KONFIGURASI (ganti dengan milikmu) ====== */
+const SUPABASE_URL  = "https://nikgqkydwecjjpdzxcpe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XC2tXL3VnP7WG5-5TBW1nA_tgZTMMZa";
+const TURNSTILE_SITEKEY = "GANTI_TURNSTILE_SITEKEY"; // sitekey (publik) dari dashboard Cloudflare Turnstile
+/* ================================================= */
+const $=id=>document.getElementById(id);
+let db=null,name="";
+try{db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+let tt;function toast(t,k){const e=$('toast');e.textContent=t;e.className='toast show '+(k||'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',3200)}
+setTimeout(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500)},700);
+
+function initCaptcha(){
+  if(!window.turnstile){return setTimeout(initCaptcha,300)}
+  $('chkt').textContent='Selesaikan pemeriksaan di bawah ini';
+  turnstile.render('#cap',{sitekey:TURNSTILE_SITEKEY,theme:'dark',
+    callback(){ $('chk').classList.add('done');$('chkt').textContent='Verifikasi berhasil';toast('Verifikasi berhasil','ok');
+      setTimeout(()=>{ if(sessionStorage.ayoName){name=sessionStorage.ayoName;enter()}else show('s2')},1100)},
+    'error-callback'(){$('e1').textContent='Verifikasi gagal. Muat ulang halaman lalu coba lagi.'}});
+}
+initCaptcha();
+
+$('go').onclick=()=>{const v=$('nm').value.trim();
+  if(!v){$('e2').textContent='Nama tidak boleh kosong.';return}
+  name=v;sessionStorage.ayoName=v;enter()};
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+let tok2='',wid2=null;
+function enter(){$('hi').textContent='Halo, '+name+'!';show('s3');
+  if(wid2===null&&window.turnstile)wid2=turnstile.render('#cap2',{sitekey:TURNSTILE_SITEKEY,theme:'dark',appearance:'interaction-only',
+    callback:t=>tok2=t,'expired-callback':()=>tok2='','error-callback':()=>tok2=''})}
+
+$('msg').oninput=e=>{$('cnt').textContent=e.target.value.length;$('e3').textContent=''};
+$('send').onclick=async()=>{
+  const text=$('msg').value.trim();
+  if(!text){$('e3').textContent='Pesan tidak boleh kosong.';return}
+  if(!db){toast('Konfigurasi Supabase belum diisi','bad');return}
+  if(!tok2){toast('Pemeriksaan keamanan belum selesai. Tunggu sebentar.','bad');return}
+  const b=$('send');b.disabled=true;b.innerHTML='<span class="spin"></span>Mengirim…';
+  const {error}=await db.functions.invoke('submit-message',{body:{name,content:text,token:tok2}});
+  b.disabled=false;b.textContent='Kirim Pesan';
+  if(window.turnstile&&wid2!==null)turnstile.reset(wid2);tok2='';
+  if(error){let m='Gagal mengirim. Coba lagi.';
+    try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){}
+    toast(m,'bad');return}
+  $('msg').value='';$('cnt').textContent='0';toast('Pesan terkirim ke developer','ok');
+};
+</script>
+</body>
+</html>
